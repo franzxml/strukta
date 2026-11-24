@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f5ef">
+    <title>Strukta — Ekstraksi struk</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/strukta.css">
+    <script src="/strukta.js" defer></script>
+  </head>
+  <body>
+    <main class="halaman">
+      <header class="pengantar">
+        <div class="merek"><span class="ikon-struk" aria-hidden="true"></span>Strukta</div>
+        <h1>Ekstraksi struk</h1>
+        <p>Tempel teks kuitansi untuk mengambil informasi transaksi.</p>
+      </header>
+
+      <div class="ruang-kerja">
+        <form id="form-struk" class="panel panel-masukan" method="post">
+          <div class="kepala-panel">
+            <label for="teks-struk">Teks struk</label>
+            <button class="tombol-sekunder" id="pakai-contoh" type="button">Pakai contoh</button>
+          </div>
+          <textarea
+            id="teks-struk"
+            name="teks"
+            rows="12"
+            maxlength="12000"
+            placeholder="Tempel teks struk di sini…"
+            aria-describedby="petunjuk-teks"
+            required
+          ></textarea>
+          <p class="petunjuk" id="petunjuk-teks">Demo ini mendukung teks struk SROIE dengan total dalam MYR.</p>
+          <button class="tombol-utama" id="proses" type="submit">Ekstrak data <span aria-hidden="true">→</span></button>
+        </form>
+
+        <section class="panel panel-hasil" aria-labelledby="judul-hasil" id="panel-hasil">
+          <div class="kepala-panel">
+            <h2 id="judul-hasil">Hasil ekstraksi</h2>
+          </div>
+          <dl class="daftar-hasil">
+            <div class="baris-hasil">
+              <dt>Nama toko</dt>
+              <dd id="hasil-nama" class="belum-ada">Belum diproses</dd>
+            </div>
+            <div class="baris-hasil">
+              <dt>Tanggal transaksi</dt>
+              <dd id="hasil-tanggal" class="belum-ada">Belum diproses</dd>
+            </div>
+            <div class="baris-hasil">
+              <dt>Total bayar <span class="mata-uang">MYR</span></dt>
+              <dd id="hasil-total" class="belum-ada">Belum diproses</dd>
+            </div>
+          </dl>
+          <details id="rincian-json" hidden>
+            <summary>Lihat JSON</summary>
+            <pre id="hasil-json"></pre>
+          </details>
+          <p class="status" id="status" role="status">Hasil akan muncul setelah teks diproses.</p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
