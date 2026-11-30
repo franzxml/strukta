@@ -1,107 +1,68 @@
-"""Jalankan antarmuka demo Strukta pada komputer lokal."""
+"""Antarmuka Streamlit untuk ekstraksi informasi dari satu struk."""
 
-import argparse
-import json
-from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
+import streamlit as st
 
 from ekstraksi_struk import ekstrak_struk
 
 
-_FOLDER_ANTARMUKA = Path(__file__).resolve().parent / "antarmuka"
-_HALAMAN = {
-    "/": ("index.html", "text/html"),
-    "/strukta.css": ("strukta.css", "text/css"),
-    "/strukta.js": ("strukta.js", "text/javascript"),
-}
-_BATAS_TEKS = 12_000
-_BATAS_MUATAN = 96 * 1024
+_CONTOH = """Kedai Maju Sdn. Bhd.
+No. 8, Jalan Maju
+DATE: 08 February 2019 14:20
+
+TOTAL RM 38.52
+ROUNDING ADJUSTMENT -RM 0.02
+TOTAL ROUNDED RM 38.50
+CASH RM 50.00
+CHANGE RM 11.50"""
+
+st.set_page_config(page_title="Strukta", layout="wide")
+st.title("Strukta")
+st.write("Ambil nama toko, tanggal transaksi, dan total bayar dari teks struk.")
 
 
-class PelayanDemo(BaseHTTPRequestHandler):
-    def _kirim(self, status: HTTPStatus, tipe: str, isi: bytes) -> None:
-        self.send_response(status)
-        self.send_header("Content-Type", f"{tipe}; charset=utf-8")
-        self.send_header("Content-Length", str(len(isi)))
-        self.end_headers()
-        self.wfile.write(isi)
-
-    def _kirim_json(self, status: HTTPStatus, data: dict[str, str | None]) -> None:
-        isi = json.dumps(data).encode("utf-8")
-        self._kirim(status, "application/json", isi)
-
-    def do_GET(self) -> None:
-        halaman = _HALAMAN.get(self.path)
-        if halaman is None:
-            self.send_error(HTTPStatus.NOT_FOUND)
-            return
-
-        nama, tipe = halaman
-        self._kirim(HTTPStatus.OK, tipe, (_FOLDER_ANTARMUKA / nama).read_bytes())
-
-    def do_POST(self) -> None:
-        if self.path != "/api/ekstrak":
-            self._kirim_json(HTTPStatus.NOT_FOUND, {"pesan": "Alamat tidak ditemukan."})
-            return
-
-        if self.headers.get_content_type() != "application/json":
-            self._kirim_json(
-                HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
-                {"pesan": "Format kiriman harus berupa JSON."},
-            )
-            return
-
-        try:
-            ukuran = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            ukuran = 0
-        if ukuran <= 0:
-            self._kirim_json(HTTPStatus.BAD_REQUEST, {"pesan": "Kiriman kosong."})
-            return
-        if ukuran > _BATAS_MUATAN:
-            self._kirim_json(
-                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
-                {"pesan": "Teks terlalu panjang. Maksimal 12.000 karakter."},
-            )
-            return
-
-        try:
-            data = json.loads(self.rfile.read(ukuran))
-        except (ValueError, RecursionError):
-            self._kirim_json(
-                HTTPStatus.BAD_REQUEST, {"pesan": "Kiriman tidak dapat dibaca."}
-            )
-            return
-
-        teks = data.get("teks") if isinstance(data, dict) else None
-        if not isinstance(teks, str) or not teks.strip():
-            self._kirim_json(HTTPStatus.BAD_REQUEST, {"pesan": "Masukkan teks struk."})
-            return
-        if len(teks) > _BATAS_TEKS:
-            self._kirim_json(
-                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
-                {"pesan": "Teks terlalu panjang. Maksimal 12.000 karakter."},
-            )
-            return
-
-        self._kirim_json(HTTPStatus.OK, ekstrak_struk(teks))
+def _hapus_hasil() -> None:
+    st.session_state.pop("hasil_struk", None)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Buka demo Strukta di browser.")
-    parser.add_argument(
-        "--port", type=int, default=8000, help="Nomor port lokal (bawaan 8000)."
+def _pakai_contoh() -> None:
+    st.session_state["teks_struk"] = _CONTOH
+    _hapus_hasil()
+
+
+masukan, keluaran = st.columns((1.1, 0.9), gap="large")
+with masukan:
+    st.button("Pakai contoh", on_click=_pakai_contoh)
+    teks = st.text_area(
+        "Teks struk",
+        key="teks_struk",
+        height=285,
+        max_chars=12_000,
+        placeholder="Tempel transkripsi satu struk di sini",
+        on_change=_hapus_hasil,
     )
-    args = parser.parse_args()
+    if st.button("Ekstrak data", type="primary"):
+        _hapus_hasil()
+        if not teks.strip():
+            st.warning("Masukkan teks struk terlebih dahulu.")
+        else:
+            try:
+                with st.spinner("Membaca informasi struk…"):
+                    st.session_state["hasil_struk"] = ekstrak_struk(teks)
+            except OSError:
+                st.error("Model spaCy belum tersedia. Ikuti petunjuk pemasangan di README.")
 
-    with ThreadingHTTPServer(("127.0.0.1", args.port), PelayanDemo) as server:
-        print(f"Buka http://127.0.0.1:{server.server_port} di browser.", flush=True)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
-
-
-if __name__ == "__main__":
-    main()
+with keluaran:
+    st.subheader("Hasil ekstraksi")
+    hasil = st.session_state.get("hasil_struk")
+    if hasil is None:
+        st.caption("Hasil akan muncul setelah teks diproses.")
+    else:
+        for kolom, label in (
+            ("nama_toko", "Nama toko"),
+            ("tanggal", "Tanggal transaksi"),
+            ("total_bayar", "Total bayar (MYR)"),
+        ):
+            st.markdown(f"**{label}**")
+            st.text(hasil[kolom] if hasil[kolom] is not None else "Tidak ditemukan")
+        with st.expander("Lihat JSON"):
+            st.json(hasil)

@@ -1,7 +1,13 @@
 """Pembaca transkripsi struk dalam format SROIE."""
 
 from pathlib import Path
-import re
+
+
+def _bilangan_bulat(teks: str) -> bool:
+    angka = teks.strip()
+    if angka.startswith(("+", "-")):
+        angka = angka[1:]
+    return angka.isascii() and angka.isdecimal()
 
 
 def baca_teks_box(lokasi: str | Path) -> str:
@@ -21,7 +27,7 @@ def baca_teks_box(lokasi: str | Path) -> str:
 
             kolom = baris.split(",", maxsplit=8)
             if len(kolom) != 9 or not all(
-                re.fullmatch(r"[+-]?[0-9]+", koordinat.strip())
+                _bilangan_bulat(koordinat)
                 for koordinat in kolom[:8]
             ):
                 raise ValueError(
