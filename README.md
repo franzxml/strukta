@@ -99,7 +99,7 @@ print(tanggal)  # 2019-01-12
 
 Fungsi membaca tanggal numerik dalam urutan hari, bulan, dan tahun. Pemisah yang didukung adalah garis miring, tanda hubung, dan titik. Untuk data SROIE, tahun dua digit dibaca sebagai `20YY`. Jam yang mengikuti tanggal tidak disertakan dalam hasil.
 
-Prioritasnya adalah label khusus seperti `TRANSACTION DATE` atau `INVOICE DATE`, lalu label umum seperti `DATE` atau `TARIKH`, lalu tanggal di awal baris tanpa label. Tanggal berlabel dapat muncul pada baris yang sama atau baris berikutnya. Label jatuh tempo, kedaluwarsa, dan cetak dikecualikan. Fungsi mengembalikan `None` jika tanggal pada prioritas tertinggi tidak valid atau memiliki beberapa kandidat berbeda.
+Prioritasnya adalah label khusus seperti `TRANSACTION DATE` atau `INVOICE DATE`, lalu label umum seperti `DATE` atau `TARIKH`, lalu tanggal di awal baris tanpa label. Tanggal berlabel dapat muncul pada baris yang sama atau baris berikutnya, termasuk jika nilai diawali titik dua. Label jatuh tempo, kedaluwarsa, dan cetak dikecualikan. Fungsi mengembalikan `None` jika tanggal pada prioritas tertinggi tidak valid atau memiliki beberapa kandidat berbeda.
 
 ## Mengambil nama toko
 
@@ -110,6 +110,6 @@ nama_toko = ekstrak_nama_toko("TAX INVOICE\nKedai Maju Sdn. Bhd.\nNo. 8, Jalan M
 print(nama_toko)  # Kedai Maju Sdn. Bhd.
 ```
 
-Fungsi memeriksa hingga 16 baris pertama yang berisi teks dan berhenti saat mencapai penanda transaksi. Label seperti `MERCHANT NAME` atau `NAMA TOKO` mendapat prioritas. Untuk struk tanpa label, fungsi mencari nama yang langsung diikuti alamat, nomor registrasi, atau kontak. Petunjuk berikutnya adalah akhiran badan usaha seperti `SDN BHD` dan nama yang muncul sendiri di bagian atas struk.
+Fungsi memeriksa hingga 16 baris pertama yang berisi teks dan berhenti saat mencapai penanda transaksi. Label seperti `MERCHANT NAME` atau `NAMA TOKO` mendapat prioritas. Untuk struk tanpa label, fungsi mencari nama yang langsung diikuti alamat, nomor registrasi seperti `ROC NO`, atau kontak. Petunjuk berikutnya adalah akhiran badan usaha seperti `SDN BHD` dan nama yang muncul sendiri di bagian atas struk.
 
 Fungsi merapikan spasi serta mempertahankan ejaan dan tanda baca dari transkripsi. Jika beberapa nama pada prioritas tertinggi berbeda, hasilnya `None`. Perbedaan antara transkripsi dan label acuan dicatat saat evaluasi.

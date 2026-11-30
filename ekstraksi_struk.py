@@ -143,7 +143,7 @@ _LABEL_TANGGAL = re.compile(
     re.IGNORECASE,
 )
 _TANGGAL_NUMERIK = re.compile(
-    r"(?P<hari>[0-9]{1,2})\s*(?P<pemisah>[/.-])\s*(?P<bulan>[0-9]{1,2})"
+    r"[:=]?\s*(?P<hari>[0-9]{1,2})\s*(?P<pemisah>[/.-])\s*(?P<bulan>[0-9]{1,2})"
     r"\s*(?P=pemisah)\s*(?P<tahun>[0-9]{4}|[0-9]{2})(?![\w/-]|\.[0-9])"
 )
 
@@ -226,7 +226,7 @@ _IDENTITAS_TOKO = re.compile(
     r"^(?:"
     r"(?:ALAMAT|ADDRESS|TEL(?:EPHONE)?|TELEFON|PHONE|FAX|E-?MAIL)(?=$|[ :.#])"
     r"|(?:CO(?:MPANY)?[ .]+R[EF]G(?:ISTRATION)?|GST[ .]+(?:ID|NO)"
-    r"|SST[ .]+(?:ID|NO)|(?:REG|SSM)(?:[ .]+NO)?)(?=$|[ :.#])"
+    r"|SST[ .]+(?:ID|NO)|ROC[ .]+NO|(?:REG|SSM)(?:[ .]+NO)?)(?=$|[ :.#])"
     r"|(?:STORE|SHOP|OUTLET|BRANCH)\s+(?:NO|NUMBER|ID|CODE)(?=$|[ :.#])"
     r"|(?:NO\.?\s+|NO\.\s*|LOT\s+)[0-9]"
     r"|(?:[0-9]+[A-Z]?\s*[,.-]?\s*)?(?:JALAN|JLN\.?|LORONG|PERSIARAN)\s+"
