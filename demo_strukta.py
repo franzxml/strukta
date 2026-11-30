@@ -3,6 +3,7 @@
 import streamlit as st
 
 from ekstraksi_struk import ekstrak_struk
+from pembaca_struk import normalisasi_teks_struk
 
 
 _CONTOH = """Kedai Maju Sdn. Bhd.
@@ -37,17 +38,18 @@ with masukan:
         key="teks_struk",
         height=285,
         max_chars=12_000,
-        placeholder="Tempel transkripsi satu struk di sini",
+        placeholder="Tempel teks satu struk atau isi berkas box SROIE",
         on_change=_hapus_hasil,
     )
     if st.button("Ekstrak data", type="primary"):
         _hapus_hasil()
-        if not teks.strip():
+        teks_struk = normalisasi_teks_struk(teks)
+        if not teks_struk.strip():
             st.warning("Masukkan teks struk terlebih dahulu.")
         else:
             try:
                 with st.spinner("Membaca informasi struk…"):
-                    st.session_state["hasil_struk"] = ekstrak_struk(teks)
+                    st.session_state["hasil_struk"] = ekstrak_struk(teks_struk)
             except OSError:
                 st.error("Model spaCy belum tersedia. Ikuti petunjuk pemasangan di README.")
 

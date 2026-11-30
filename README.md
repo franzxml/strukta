@@ -17,7 +17,7 @@ python -m streamlit run demo_strukta.py --server.address 127.0.0.1
 
 Jika repositori sudah diklon, jalankan `git pull` dan ulangi pemasangan paket sebelum membuka demo. Pemasangan mengunduh model spaCy yang ditetapkan di `requirements.txt`. Setelah terpasang, ekstraksi berjalan lokal. Di Windows, gunakan `py -3.12 -m venv .venv` dan aktifkan lingkungan dengan `.venv\Scripts\activate` di Command Prompt.
 
-Buka [Strukta di browser](http://127.0.0.1:8501/). Tempel teks struk atau pilih **Pakai contoh**, lalu klik **Ekstrak data**. Panel hasil menampilkan tiga kolom. Buka **Lihat JSON** untuk melihat bentuk terstrukturnya. Tekan Ctrl+C di terminal untuk menghentikan demo.
+Buka [Strukta di browser](http://127.0.0.1:8501/). Tempel teks satu struk, tempel seluruh isi satu berkas `.txt` dari folder `box` SROIE, atau pilih **Pakai contoh**. Klik **Ekstrak data**. Jika masukan berbentuk `box`, Strukta mengambil teks setelah delapan angka koordinat setiap baris. Buka **Lihat JSON** untuk melihat hasil terstruktur. Tekan Ctrl+C di terminal untuk menghentikan demo.
 
 ## Membaca berkas SROIE lewat terminal
 
@@ -25,14 +25,6 @@ Aktifkan lingkungan Python dan ganti contoh lokasi berikut dengan berkas asli da
 
 ```sh
 python ekstraksi_struk.py "box/contoh.txt"
-```
-
-Untuk memperoleh teks sebelum menempelkannya ke demo, gunakan:
-
-```python
-from pembaca_struk import baca_teks_box
-
-print(baca_teks_box("box/contoh.txt"))
 ```
 
 Pembaca mengambil teks setelah delapan koordinat di setiap baris UTF-8. Berkas `entities` berisi label acuan untuk evaluasi. Dataset tersedia di [SROIE datasetv2 versi 4 di Kaggle](https://www.kaggle.com/datasets/urbikn/sroie-datasetv2/data).
@@ -58,6 +50,10 @@ Model bahasa Inggris ini bersifat umum. Kualitas keluaran bergantung pada varias
 ```
 
 Objek selalu memuat ketiga kolom. Dari Python, fungsi `ekstrak_struk(teks_struk)` menghasilkan kamus dengan nilai `None` untuk kolom yang kosong.
+
+## Hasil klasifikasi SROIE
+
+Rekap 973 struk memuat kategori sukses, sukses setengah, dan gagal beserta status kecocokan tiap kolom. Bagian evaluasi UAS mencakup 346 struk `test` dan mencatat hasilnya terpisah dari hasil `train` serta satu struk cek perbaikan. [Lihat ringkasan dan daftar per struk](docs/hasil-klasifikasi-sroie.md).
 
 ## Uji regresi
 

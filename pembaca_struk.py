@@ -1,5 +1,6 @@
 """Pembaca transkripsi struk dalam format SROIE."""
 
+from io import StringIO
 from pathlib import Path
 
 
@@ -8,6 +9,27 @@ def _bilangan_bulat(teks: str) -> bool:
     if angka.startswith(("+", "-")):
         angka = angka[1:]
     return angka.isascii() and angka.isdecimal()
+
+
+def _teks_baris_box(baris: str) -> str | None:
+    if not baris.strip():
+        return baris
+
+    kolom = baris.split(",", maxsplit=8)
+    if len(kolom) == 9 and all(_bilangan_bulat(nilai) for nilai in kolom[:8]):
+        return kolom[8]
+    return None
+
+
+def normalisasi_teks_struk(teks: str) -> str:
+    """Buang koordinat jika seluruh masukan berbentuk transkripsi box SROIE."""
+    hasil = []
+    for baris in StringIO(teks.removeprefix("\ufeff"), newline=""):
+        isi = _teks_baris_box(baris)
+        if isi is None:
+            return teks
+        hasil.append(isi)
+    return "".join(hasil)
 
 
 def baca_teks_box(lokasi: str | Path) -> str:
@@ -21,20 +43,12 @@ def baca_teks_box(lokasi: str | Path) -> str:
 
     with lokasi.open(encoding="utf-8-sig", newline="") as berkas:
         for nomor_baris, baris in enumerate(berkas, start=1):
-            if not baris.strip():
-                teks.append(baris)
-                continue
-
-            kolom = baris.split(",", maxsplit=8)
-            if len(kolom) != 9 or not all(
-                _bilangan_bulat(koordinat)
-                for koordinat in kolom[:8]
-            ):
+            isi = _teks_baris_box(baris)
+            if isi is None:
                 raise ValueError(
                     f"{lokasi}:{nomor_baris}: baris harus berisi delapan "
                     "koordinat bilangan bulat diikuti teks"
                 )
-
-            teks.append(kolom[8])
+            teks.append(isi)
 
     return "".join(teks)
