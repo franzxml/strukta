@@ -5,6 +5,11 @@ import json
 import re
 from datetime import date
 from decimal import Decimal
+from itertools import islice
+
+from nltk.chunk import RegexpParser
+from nltk.tokenize import RegexpTokenizer
+from nltk.tree import Tree
 
 from pembaca_struk import baca_teks_box
 
@@ -148,19 +153,77 @@ _TANGGAL_NUMERIK = re.compile(
 )
 
 
-def _baca_tanggal_numerik(teks: str) -> str | None:
-    cocok = _TANGGAL_NUMERIK.match(teks)
-    if cocok is None:
+_NAMA_BULAN = {}
+for nomor, nama in enumerate(
+    "JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER".split(),
+    start=1,
+):
+    _NAMA_BULAN[nama] = nomor
+    _NAMA_BULAN[nama[:3]] = nomor
+
+_TOKEN_TANGGAL = RegexpTokenizer(r"[0-9]+|[A-Za-z]+|[^\s]")
+_PENGELOMPOK_TANGGAL = RegexpParser(
+    """
+    TANGGAL:
+      {<ANGKA><BULAN><ANGKA>}
+      {<ANGKA><PEMISAH><BULAN><PEMISAH><ANGKA>}
+    """
+)
+
+
+def _tanggal_iso(hari: str, bulan: int, tahun: str) -> str | None:
+    if len(hari) > 2 or len(tahun) not in (2, 4):
         return None
 
-    tahun = int(cocok["tahun"])
-    if len(cocok["tahun"]) == 2:
-        tahun += 2000
-
+    angka_tahun = int(tahun) + (2000 if len(tahun) == 2 else 0)
     try:
-        return date(tahun, int(cocok["bulan"]), int(cocok["hari"])).isoformat()
+        return date(angka_tahun, bulan, int(hari)).isoformat()
     except ValueError:
         return None
+
+
+def _tag_token_tanggal(token: str) -> str:
+    if token.isascii() and token.isdecimal():
+        return "ANGKA"
+    if token.upper() in _NAMA_BULAN:
+        return "BULAN"
+    if token in {"/", "-", "."}:
+        return "PEMISAH"
+    return "LAIN"
+
+
+def _baca_tanggal(teks: str) -> str | None:
+    cocok = _TANGGAL_NUMERIK.match(teks)
+    if cocok:
+        return _tanggal_iso(cocok["hari"], int(cocok["bulan"]), cocok["tahun"])
+
+    teks = teks.lstrip(" :=")
+    if not re.match(r"[0-9]", teks):
+        return None
+
+    rentang = list(islice(_TOKEN_TANGGAL.span_tokenize(teks), 5))
+    tokens = [teks[awal:akhir] for awal, akhir in rentang]
+    bertag = [(token, _tag_token_tanggal(token)) for token in tokens]
+    if not any(tag == "BULAN" for _, tag in bertag):
+        return None
+
+    pertama = _PENGELOMPOK_TANGGAL.parse(bertag)[0]
+    if not isinstance(pertama, Tree) or pertama.label() != "TANGGAL":
+        return None
+
+    bagian = [token for token, _ in pertama.leaves()]
+    akhir = rentang[len(bagian) - 1][1]
+    if re.match(r"[\w/-]|\.[0-9]", teks[akhir:]):
+        return None
+    if len(bagian) == 5:
+        if bagian[1] != bagian[3]:
+            return None
+        bagian = bagian[::2]
+    elif any(rentang[i][1] == rentang[i + 1][0] for i in range(2)):
+        return None
+
+    hari, bulan, tahun = bagian
+    return _tanggal_iso(hari, _NAMA_BULAN[bulan.upper()], tahun)
 
 
 def ekstrak_tanggal(teks_struk: str) -> str | None:
@@ -177,15 +240,15 @@ def ekstrak_tanggal(teks_struk: str) -> str | None:
 
         label = _LABEL_TANGGAL.match(isi)
         if label is None:
-            tanggal = _baca_tanggal_numerik(isi)
+            tanggal = _baca_tanggal(isi)
             if tanggal is not None:
                 tanggal_tanpa_label.add(tanggal)
             continue
 
         sisa = isi[label.end():].lstrip(" :=.")
-        tanggal = _baca_tanggal_numerik(sisa)
+        tanggal = _baca_tanggal(sisa)
         if not sisa and indeks + 1 < len(baris):
-            tanggal = _baca_tanggal_numerik(baris[indeks + 1])
+            tanggal = _baca_tanggal(baris[indeks + 1])
             if tanggal is not None:
                 indeks_terpakai = indeks + 1
 

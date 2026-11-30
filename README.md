@@ -4,26 +4,29 @@ Strukta adalah proyek UAS NLP Kelompok 3 untuk mengambil nama toko, tanggal, dan
 
 ## Menjalankan demo di browser
 
-Siapkan Git untuk mengunduh repositori dan Python 3.10 atau lebih baru untuk menjalankan demo. Strukta hanya memakai pustaka bawaan Python.
+Siapkan Git untuk mengunduh repositori dan Python 3.10–3.14 untuk menjalankan demo. Strukta menggunakan NLTK untuk pengelompokan tanggal. Jika `python3` menunjuk ke Python 3.15, gunakan perintah versi yang didukung seperti `python3.12` pada langkah pembuatan lingkungan.
 
 ```sh
 git clone https://github.com/franzxml/strukta.git
 cd strukta
-python3 demo_strukta.py
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python demo_strukta.py
 ```
 
-Jika repositori sudah diunduh, langsung jalankan `python3 demo_strukta.py` dari folder Strukta.
+Jika repositori sudah diunduh, mulai dari langkah pembuatan lingkungan di folder Strukta. Setelah pemasangan pertama, cukup aktifkan lingkungan lalu jalankan `python demo_strukta.py`.
 
 Buka [Strukta di browser](http://127.0.0.1:8000/) di komputer yang menjalankan demo. Klik **Pakai contoh** untuk mencoba data bawaan atau tempel teks struk yang ingin diperiksa. Klik **Ekstrak data** untuk melihat nama toko, tanggal transaksi, dan total bayar. **Lihat JSON** membuka keluaran terstrukturnya.
 
-Untuk berhenti, tekan Ctrl+C di terminal. Jika port 8000 sedang digunakan, jalankan `python3 demo_strukta.py --port 8001` dan buka alamat yang tercetak.
+Untuk berhenti, tekan Ctrl+C di terminal. Jika port 8000 sedang digunakan, jalankan `python demo_strukta.py --port 8001` dan buka alamat yang tercetak.
 
 ## Menghasilkan JSON dari satu struk
 
-Jalankan dari folder Strukta dengan Python 3.10 atau lebih baru.
+Jalankan dari folder Strukta setelah mengaktifkan lingkungan Python.
 
 ```sh
-python3 ekstraksi_struk.py "box/contoh.txt"
+python ekstraksi_struk.py "box/contoh.txt"
 ```
 
 Ganti `box/contoh.txt` dengan lokasi berkas `.txt` dari folder `box`. Perintah membaca transkripsi dan mencetak satu objek JSON. Jika berkas rusak atau tidak dapat dibuka, perintah menampilkan pesan kesalahan.
@@ -32,7 +35,7 @@ Untuk memakai ekstraktor dari kode Python, panggil `ekstrak_struk(teks_struk)`. 
 
 ## Membaca transkripsi SROIE
 
-Gunakan Python 3.10 atau lebih baru. Fungsi ini memakai pustaka bawaan Python.
+Pembaca berkas `box` memakai pustaka bawaan Python.
 
 ```python
 from pembaca_struk import baca_teks_box
@@ -52,7 +55,7 @@ Setiap struk menghasilkan satu objek JSON dengan tiga kolom. Cakupan awal adalah
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
 | `nama_toko` | string atau `null` | Nama yang terbaca pada struk. Pertahankan huruf dan tanda bacanya, lalu rapikan spasi. |
-| `tanggal` | string atau `null` | Tanggal transaksi dalam format `YYYY-MM-DD`. Untuk sampel SROIE, baca tanggal numerik dengan urutan hari, bulan, tahun. Pada cakupan awal, tahun dua digit dibaca sebagai `20YY`. |
+| `tanggal` | string atau `null` | Tanggal transaksi dalam format `YYYY-MM-DD`. Baca tanggal numerik serta tanggal dengan nama bulan berbahasa Inggris dengan urutan hari, bulan, tahun. Pada cakupan awal, tahun dua digit dibaca sebagai `20YY`. |
 | `total_bayar` | string atau `null` | Total akhir yang ditagihkan, dalam MYR. Simpan nilai dengan titik desimal dan dua digit pecahan. Hilangkan simbol mata uang dan pemisah ribuan. |
 
 Ketiga kolom selalu ada. Gunakan `null` untuk kolom yang tidak ditemukan, tidak valid, atau masih memiliki beberapa nilai yang sama kuatnya setelah aturan di atas diterapkan. Nilai `"0.00"` menyatakan total nol yang ditemukan pada struk.
@@ -97,7 +100,7 @@ tanggal = ekstrak_tanggal("DATE:\n12-01-19 21:13")
 print(tanggal)  # 2019-01-12
 ```
 
-Fungsi membaca tanggal numerik dalam urutan hari, bulan, dan tahun. Pemisah yang didukung adalah garis miring, tanda hubung, dan titik. Untuk data SROIE, tahun dua digit dibaca sebagai `20YY`. Jam yang mengikuti tanggal tidak disertakan dalam hasil.
+Fungsi membaca tanggal dalam urutan hari, bulan, dan tahun. Regex mengenali tanggal numerik. [NLTK RegexpParser](https://www.nltk.org/api/nltk.chunk.RegexpParser.html) mengelompokkan token hari, nama bulan berbahasa Inggris, dan tahun menjadi entitas tanggal. Contohnya `09 May 24` menjadi `2024-05-09`. Untuk tanggal dengan pemisah, garis miring, tanda hubung, dan titik didukung. Untuk data SROIE, tahun dua digit dibaca sebagai `20YY`. Jam yang mengikuti tanggal tidak disertakan dalam hasil.
 
 Prioritasnya adalah label khusus seperti `TRANSACTION DATE` atau `INVOICE DATE`, lalu label umum seperti `DATE` atau `TARIKH`, lalu tanggal di awal baris tanpa label. Tanggal berlabel dapat muncul pada baris yang sama atau baris berikutnya, termasuk jika nilai diawali titik dua. Label jatuh tempo, kedaluwarsa, dan cetak dikecualikan. Fungsi mengembalikan `None` jika tanggal pada prioritas tertinggi tidak valid atau memiliki beberapa kandidat berbeda.
 
