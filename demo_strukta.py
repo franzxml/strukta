@@ -21,10 +21,14 @@ st.title("Strukta")
 st.write("Ambil nama toko, tanggal transaksi, dan total bayar dari teks struk.")
 
 
+# Berfungsi untuk menghapus hasil ekstraksi sebelumnya dari panel keluaran
+# ketika pengguna mengubah masukan atau menjalankan ekstraksi lagi.
 def _hapus_hasil() -> None:
     st.session_state.pop("hasil_struk", None)
 
 
+# Berfungsi untuk memasukkan contoh struk Kedai Maju ketika tombol Pakai contoh
+# diklik dan membersihkan hasil dari masukan sebelumnya.
 def _pakai_contoh() -> None:
     st.session_state["teks_struk"] = _CONTOH
     _hapus_hasil()

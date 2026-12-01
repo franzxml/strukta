@@ -4,6 +4,8 @@ from io import StringIO
 from pathlib import Path
 
 
+# Berfungsi untuk memeriksa apakah satu koordinat berisi angka bulat.
+# Koordinat boleh diawali tanda plus atau minus.
 def _bilangan_bulat(teks: str) -> bool:
     angka = teks.strip()
     if angka.startswith(("+", "-")):
@@ -11,6 +13,8 @@ def _bilangan_bulat(teks: str) -> bool:
     return angka.isascii() and angka.isdecimal()
 
 
+# Berfungsi untuk mengambil tulisan struk dari satu baris box SROIE.
+# Delapan angka pertama adalah koordinat. Fungsi mengembalikan teks setelahnya.
 def _teks_baris_box(baris: str) -> str | None:
     if not baris.strip():
         return baris
@@ -21,6 +25,8 @@ def _teks_baris_box(baris: str) -> str | None:
     return None
 
 
+# Berfungsi untuk menyiapkan masukan yang ditempel di Streamlit.
+# Masukan box dibersihkan dari koordinat. Masukan teks biasa diteruskan langsung.
 def normalisasi_teks_struk(teks: str) -> str:
     """Buang koordinat jika seluruh masukan berbentuk transkripsi box SROIE."""
     hasil = []
@@ -32,6 +38,8 @@ def normalisasi_teks_struk(teks: str) -> str:
     return "".join(hasil)
 
 
+# Berfungsi untuk membaca berkas box SROIE dan menggabungkan tulisan dari semua baris.
+# Format koordinat yang keliru dilaporkan beserta nama berkas dan nomor barisnya.
 def baca_teks_box(lokasi: str | Path) -> str:
     """Ambil teks setelah delapan koordinat di setiap baris berkas SROIE.
 
